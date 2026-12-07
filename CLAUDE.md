@@ -129,7 +129,7 @@ make generations     # list system generations
 
 The flake has two nixpkgs inputs:
 
-- **`nixpkgs`** — pinned to a release branch (e.g. `nixos-26.05`). The default package set used everywhere. Bumping the branch HEAD pulls in backports without changing release. Bumping to the next release (e.g. `nixos-26.11`) is a larger upgrade.
+- **`nixpkgs`** — pinned to a release branch (e.g. `nixos-26.11`). The default package set used everywhere. Bumping the branch HEAD pulls in backports without changing release. Bumping to the next release (e.g. `nixos-27.05`) is a larger upgrade.
 - **`nixpkgs-unstable`** — tracks `nixos-unstable`. Exposed as `pkgs.unstable.<name>` via an overlay in `modules/system/nixpkgs-overlays.nix`. Use it at the call site when a specific package needs to be fresher than what the stable pin provides (e.g. `pkgs.unstable.claude-code`).
 
 `flake.nix` carries a `# last bumped <date>` comment on each of the two inputs. These are
@@ -148,8 +148,8 @@ make update
 
 After any input update, run `make mbp-build` to verify the macOS config still evaluates.
 
-`home-manager` and `nix-darwin` track their release branches (`release-26.05`,
-`nix-darwin-26.05`), matching the `nixpkgs` pin; move all three together on a release bump.
+`home-manager` and `nix-darwin` track their release branches (`release-26.11`,
+`nix-darwin-26.11`), matching the `nixpkgs` pin; move all three together on a release bump.
 
 ### CI and automated updates
 

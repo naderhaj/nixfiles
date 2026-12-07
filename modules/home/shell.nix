@@ -7,7 +7,7 @@
   }
   # On macOS Firefox is a manually installed .app with no `firefox` on PATH;
   # leaving BROWSER unset makes gh & co. fall back to `open` (default browser).
-  // lib.optionalAttrs pkgs.stdenv.isLinux {
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
     BROWSER = "firefox";
   };
 

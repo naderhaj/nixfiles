@@ -32,11 +32,11 @@
     pkgs.gh
     pkgs.unstable.opencode
   ]
-  ++ lib.optionals pkgs.stdenv.isDarwin [
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
     pkgs.coreutils # provides `dd` with --status=progress
     pkgs.colima # docker daemon (lightweight VM), lower battery use than Docker Desktop
   ]
-  ++ lib.optionals pkgs.stdenv.isLinux [
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     pkgs.gdb # gdb doesn't build on macOS, only install on Linux
     pkgs.iputils # provides `ping`, `ifconfig`, ...
     pkgs.libuuid # `uuidgen` (already pre-installed on mac)

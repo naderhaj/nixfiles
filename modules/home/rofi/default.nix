@@ -10,11 +10,11 @@
       rofi-emoji
     ];
 
-    font = "Iosevka 20"; # Larger for HiDPI
-    terminal = "${pkgs.ghostty}/bin/ghostty";
     theme = "catppuccin-mocha"; # Use our custom theme
 
-    extraConfig = {
+    settings = {
+      font = "Iosevka 20"; # Larger for HiDPI
+      terminal = "${pkgs.ghostty}/bin/ghostty";
       modi = "drun,run,window,filebrowser";
       show-icons = true;
       icon-theme = "Papirus-Dark";
