@@ -4,9 +4,9 @@
   # OpenSSH reads this; HM never touches it
   programs.ssh.includes = [ "~/.ssh/config.local" ];
 
-  programs.ssh.matchBlocks."*" = {
-    serverAliveInterval = 30;
-    serverAliveCountMax = 3;
+  programs.ssh.settings."*" = {
+    ServerAliveInterval = 30;
+    ServerAliveCountMax = 3;
   };
 
   home.packages = with pkgs; [

@@ -34,6 +34,7 @@
 
   # Cursor theme configuration
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     name = "Bibata-Modern-Classic";
     package = pkgs.bibata-cursors;

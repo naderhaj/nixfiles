@@ -2,7 +2,7 @@
   description = "home-manager configuration for linux, mac and raspberry pi";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05"; # last bumped 11-09-2026
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11"; # last bumped 07-12-2026
 
     # Unstable channel, exposed in the package set as `pkgs.unstable.<name>`.
     # Use for packages where you want a newer version than what's in the
@@ -10,12 +10,12 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable"; # last bumped 26-10-2026
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
