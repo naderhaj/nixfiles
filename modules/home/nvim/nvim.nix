@@ -41,7 +41,7 @@
     ];
     plugins = with pkgs.vimPlugins; [
       # theme
-      onedark-nvim
+      catppuccin-nvim
       # core
       telescope-nvim
       telescope-ui-select-nvim
