@@ -60,7 +60,10 @@ in
     ssh.enable = true;
 
     # Installs mise and wires up `mise activate zsh` via home-manager's zsh integration
-    mise.enable = true;
+    mise = {
+      enable = true;
+      package = pkgs.unstable.mise;
+    };
   };
 
   home.packages = [
