@@ -89,7 +89,6 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = [
-    pkgs.neovim
     pkgs.kitty
     pkgs.playerctl
     pkgs.pamixer

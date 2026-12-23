@@ -7,6 +7,7 @@
 
   programs.neovim = {
     enable = true;
+    package = pkgs.unstable.neovim-unwrapped;
     # No plugin here uses the Ruby or Python remote-plugin hosts.
     withRuby = false;
     withPython3 = false;
