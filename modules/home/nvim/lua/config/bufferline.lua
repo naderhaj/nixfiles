@@ -90,6 +90,7 @@ vim.api.nvim_set_keymap("n", "<leader>b9", "<Cmd>BufferLineGoToBuffer 9<CR>", {
 
 vim.diagnostic.config({
 	update_in_insert = true,
+	virtual_text = true, -- off by default since Neovim 0.11
 })
 
 require("bufferline").setup({

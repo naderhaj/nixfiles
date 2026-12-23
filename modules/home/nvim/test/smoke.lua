@@ -40,9 +40,18 @@ local samples = {
 	{ file = "x.c", ft = "c", lsp = { "clangd" }, text = "int main(void) { return 0; }\n" },
 	{ file = "x.yaml", ft = "yaml", lsp = { "yamlls" }, text = "a: 1\n" },
 	{ file = "x.html", ft = "html", lsp = { "html" }, text = "<p>hi</p>\n" },
+	{ file = "x.json", ft = "json", lsp = { "jsonls" }, text = '{"a":1}\n' },
+	{ file = "x.css", ft = "css", lsp = { "cssls" }, text = "a{color:red}\n" },
+	{ file = "x.sh", ft = "sh", lsp = { "bashls" }, text = "#!/usr/bin/env bash\nif true; then\necho hi\nfi\n" },
+	{ file = "x.toml", ft = "toml", lsp = {}, text = "a = 1\n" },
+	{ file = "x.cpp", ft = "cpp", lsp = { "clangd" }, text = "int main() { return 0; }\n" },
+	{ file = "Makefile", ft = "make", lsp = {}, text = "all:\n\ttrue\n" },
+	{ file = "go.mod", ft = "gomod", lsp = { "gopls" }, text = "module x\n" },
+	{ file = "COMMIT_EDITMSG", ft = "gitcommit", lsp = {}, text = "subject\n" },
+	{ file = "git-rebase-todo", ft = "gitrebase", lsp = {}, text = "pick abc1234 x\n" },
 	{ file = "x.tf", ft = "terraform", lsp = { "terraformls" }, text = 'variable "a" {}\n' },
 }
-local formatted = { python = true, nix = true, lua = true, typescript = true }
+local formatted = { python = true, nix = true, lua = true, typescript = true, css = true, sh = true }
 
 local function run()
 	section("startup")
@@ -86,7 +95,7 @@ local function run()
 	end
 	-- ty's cmd is a function (project-local binary first), so the loop above skips it.
 	check("ty", vim.fn.executable("ty") == 1, "not on PATH")
-	for _, name in ipairs({ "ruff", "stylua", "prettier", "nixfmt" }) do
+	for _, name in ipairs({ "ruff", "stylua", "prettier", "nixfmt", "shfmt" }) do
 		local info = require("conform").get_formatter_info(name)
 		check("formatter " .. name, info.available, info.available_msg)
 	end

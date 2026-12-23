@@ -17,6 +17,7 @@ o.relativenumber = true
 o.updatetime = 300
 o.mouse = "a"
 o.swapfile = false
+o.undofile = true -- undo history survives closing the file (stdpath("state")/undo)
 o.scrollback = 100000
 o.termguicolors = true
 o.shiftwidth = 2

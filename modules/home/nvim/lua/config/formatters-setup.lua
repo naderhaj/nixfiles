@@ -50,13 +50,15 @@ require("conform").setup({
       if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
         return
       end
-      return { timeout_ms = 500, lsp_format = "fallback" }
+      return { timeout_ms = 2000, lsp_format = "fallback" }
     end,
 
   formatters_by_ft = {
     python = py_fmt,
     lua = { "stylua" },
     nix = { "nixfmt" },
+    sh = { "shfmt" },
+    bash = { "shfmt" },
     html = prettier_unless_oxc,
     css = prettier_unless_oxc,
     markdown = prettier_unless_oxc,

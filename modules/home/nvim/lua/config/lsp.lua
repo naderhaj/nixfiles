@@ -75,13 +75,6 @@ vim.g.rustaceanvim = {
 		capabilities = capabilities,
 		on_attach = attach_keymaps,
 		cmd = { "rust-analyzer" },
-		default_settings = {
-			["rust-analyzer"] = {
-				experimental = {
-					procAttrMacros = true,
-				},
-			},
-		},
 	},
 }
 
@@ -195,14 +188,6 @@ metals_config.settings = {
 	},
 }
 
-metals_config.handlers["textDocument/publishDiagnostics"] = function(err, result, ctx)
-	vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx, {
-		virtual_text = {
-			prefix = "",
-		},
-	})
-end
-
 -- without doing this, autocommands that deal with filetypes prohibit messages from being shown
 vim.opt_global.shortmess:remove("F")
 
@@ -242,6 +227,44 @@ vim.lsp.config["html"] = {
 	root_markers = { "package.json", ".git" },
 }
 vim.lsp.enable("html")
+
+-- CSS config (formatting stays with conform, which skips CSS in Oxc repos)
+vim.lsp.config["cssls"] = {
+	capabilities = capabilities,
+	on_attach = attach_keymaps,
+	filetypes = { "css", "scss", "less" },
+	cmd = { "vscode-css-language-server", "--stdio" },
+	init_options = { provideFormatter = false },
+	root_markers = { "package.json", ".git" },
+}
+vim.lsp.enable("cssls")
+
+-- JSON config
+vim.lsp.config["jsonls"] = {
+	capabilities = capabilities,
+	on_attach = attach_keymaps,
+	filetypes = { "json", "jsonc" },
+	cmd = { "vscode-json-language-server", "--stdio" },
+	init_options = { provideFormatter = false }, -- don't let format-on-save rewrite JSON
+	root_markers = { ".git" },
+	settings = {
+		json = {
+			schemas = require("schemastore").json.schemas(),
+			validate = { enable = true },
+		},
+	},
+}
+vim.lsp.enable("jsonls")
+
+-- Shell config: bashls runs shellcheck for diagnostics; conform runs shfmt
+vim.lsp.config["bashls"] = {
+	capabilities = capabilities,
+	on_attach = attach_keymaps,
+	filetypes = { "sh", "bash" },
+	cmd = { "bash-language-server", "start" },
+	root_markers = { ".git" },
+}
+vim.lsp.enable("bashls")
 
 -- C Config
 vim.lsp.config["clangd"] = {
@@ -319,17 +342,17 @@ vim.lsp.config["jdtls"] = {
 			referencesCodeLens = { enabled = true },
 			references = { includeDecompiledSources = true },
 			format = { enabled = true },
-		},
-		signatureHelp = { enabled = true },
-		completion = {
-			favoriteStaticMembers = {
-				"org.hamcrest.MatcherAssert.assertThat",
-				"org.hamcrest.Matchers.*",
-				"org.hamcrest.CoreMatchers.*",
-				"org.junit.jupiter.api.Assertions.*",
-				"java.util.Objects.requireNonNull",
-				"java.util.Objects.requireNonNullElse",
-				"org.mockito.Mockito.*",
+			signatureHelp = { enabled = true },
+			completion = {
+				favoriteStaticMembers = {
+					"org.hamcrest.MatcherAssert.assertThat",
+					"org.hamcrest.Matchers.*",
+					"org.hamcrest.CoreMatchers.*",
+					"org.junit.jupiter.api.Assertions.*",
+					"java.util.Objects.requireNonNull",
+					"java.util.Objects.requireNonNullElse",
+					"org.mockito.Mockito.*",
+				},
 			},
 		},
 	},

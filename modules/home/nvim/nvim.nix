@@ -26,11 +26,14 @@
       yaml-language-server
       helm-ls
       terraform-ls
+      bash-language-server
+      shellcheck # diagnostics for bash-language-server
       # Formatters
       nixfmt
       ruff
       stylua
       prettier
+      shfmt
       # Tools
       ripgrep
       fd
@@ -92,6 +95,12 @@
           css
           scss
           vimdoc
+          toml
+          cpp
+          make
+          gomod
+          gitcommit
+          git_rebase
         ]
       ))
       nvim-treesitter-context
