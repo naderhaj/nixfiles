@@ -171,19 +171,19 @@ function _G.toggle_maximize_split()
 		vim.g.is_maximized = true
 	else
 		-- Restore the window to its original size
-		vim.api.nvim_win_set_height(0, vim.g.original_win_height)
-		vim.api.nvim_win_set_width(0, vim.g.original_win_width)
+		vim.api.nvim_win_resize(0, vim.g.original_win_width, vim.g.original_win_height)
 
 		vim.g.is_maximized = false
 	end
 end
 
 vim.api.nvim_set_keymap("n", "<F10>", ":lua toggle_maximize_split()<CR>", { noremap = true, silent = true })
--- highlight yank
+-- highlight yanked and pasted text
 vim.cmd([[
   augroup highlight_yank
       autocmd!
-      au TextYankPost * silent! lua vim.highlight.on_yank { higroup='IncSearch', timeout=200 }
+      au TextYankPost * silent! lua vim.hl.hl_op { higroup='IncSearch', timeout=200 }
+      au TextPutPost * silent! lua vim.hl.hl_op { higroup='IncSearch', timeout=200 }
   augroup END
 ]])
 
