@@ -81,6 +81,19 @@ local function run()
 	end
 	check("telescope fzf extension", pcall(require("telescope").load_extension, "fzf"))
 
+	section("themes")
+	local themes = require("config.themes")
+	for _, theme in ipairs(themes.themes) do
+		local ok, err = pcall(themes.apply, theme.name)
+		check(theme.name, ok, tostring(err))
+		if ok then
+			local bg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
+			check(theme.name .. " is transparent", bg == nil, bg and ("Normal bg #%06x"):format(bg))
+			local want = theme.light and "light" or "dark"
+			check(theme.name .. " is " .. want, vim.o.background == want, vim.o.background)
+		end
+	end
+
 	section("executables")
 	local exes = { "rust-analyzer", vim.g.nix_metals_path }
 	for name in pairs(vim.lsp._enabled_configs) do

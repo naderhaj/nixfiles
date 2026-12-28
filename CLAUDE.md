@@ -209,6 +209,11 @@ instead, e.g. `nix eval .#darwinConfigurations.mbp2023.config.fonts.packages`.
   `~/projects/nixfiles/modules/home/nvim/lua`: editing an existing module takes effect on
   nvim restart, no rebuild. `init.lua`, plugins and tools still need a switch. Because the Lua
   is not in the store, a generation rollback does not roll it back — use git.
+- Themes: `<leader>fc` opens a picker with live preview (`lua/config/themes.lua`). The choice is
+  saved per machine in `~/.local/state/nvim/theme`, not in git; the default is Catppuccin Mocha,
+  matching Ghostty. Themes are transparent, and nvim sets the terminal's background to the
+  theme's own (`bg` in the table) while it runs. A new theme family also needs its plugin in
+  `nvim.nix`.
 - `make nvim-test` (`HOST=mbp2023|ondorse|zeus`, also run in CI) starts the host's nvim
   headless and checks: every `lua/config/` module is required by `init.lua`, no startup
   errors, LSP/formatter binaries are on PATH, treesitter parsers load, and the LSP servers

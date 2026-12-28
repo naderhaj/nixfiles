@@ -1,7 +1,16 @@
 local ns_id = vim.api.nvim_create_namespace("blink_highlight")
 
 -- Create a custom highlight group with a smooth orange color
-vim.api.nvim_set_hl(0, "BlinkHighlight", { bg = "#ff9e64", fg = "#1a1b26", bold = true })
+local function define_highlight()
+	vim.api.nvim_set_hl(0, "BlinkHighlight", { bg = "#ff9e64", fg = "#1a1b26", bold = true })
+end
+define_highlight()
+
+-- Colorschemes clear custom groups; re-apply after any :colorscheme.
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("BlinkHighlight", { clear = true }),
+	callback = define_highlight,
+})
 
 local function blink_range(bufnr, start_line, end_line, blinks)
 	local count = 0

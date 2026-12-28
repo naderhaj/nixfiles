@@ -40,8 +40,14 @@
       glow
     ];
     plugins = with pkgs.vimPlugins; [
-      # theme
+      # themes (lua/config/themes.lua)
       catppuccin-nvim
+      gruvbox-nvim
+      kanagawa-nvim
+      nightfox-nvim
+      onedark-nvim
+      rose-pine
+      tokyonight-nvim
       # core
       telescope-nvim
       telescope-ui-select-nvim
