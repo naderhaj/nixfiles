@@ -2,7 +2,7 @@
 local wk = require("which-key")
 
 -- Set up which-key
-wk.setup({})
+wk.setup({ win = { border = "rounded" } })
 
 -- LSP
 wk.add({

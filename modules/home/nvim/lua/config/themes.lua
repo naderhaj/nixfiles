@@ -48,7 +48,63 @@ local function onedark(style)
 	end
 end
 
--- `scheme` is the :colorscheme name when it differs from `name`.
+-- Tsoding's Emacs theme. The original has no italics in code, and is the reference
+-- for the corrections here: https://github.com/rexim/gruber-darker-theme
+local function gruber_darker()
+	local color = require("gruber-darker.color")
+	local palette = require("gruber-darker.palette")
+	palette.fg = color.new(0xe4e4ef)
+	palette.green = color.new(0x73c936)
+	require("gruber-darker").setup({
+		italic = { strings = false, comments = false, folds = false },
+	})
+end
+
+local function gruber_darker_after()
+	-- The port has no transparency option.
+	for _, group in ipairs({ "Normal", "NormalNC", "Conceal" }) do
+		vim.api.nvim_set_hl(0, group, { fg = "#e4e4ef" })
+	end
+	vim.api.nvim_set_hl(0, "Visual", { bg = "#484848" })
+	vim.api.nvim_set_hl(0, "Search", { fg = "#f4f4ff", bg = "#565f73" })
+	vim.api.nvim_set_hl(0, "MatchParen", { bg = "#52494e" })
+	vim.api.nvim_set_hl(0, "PmenuSel", { fg = "#e4e4ef", bg = "#101010" })
+	-- Popups: the editor's background, set apart by their border ('winborder').
+	vim.api.nvim_set_hl(0, "NormalFloat", { fg = "#e4e4ef", bg = "#181818" })
+	vim.api.nvim_set_hl(0, "FloatBorder", { fg = "#52494e", bg = "#181818" })
+	vim.api.nvim_set_hl(0, "TreesitterContext", { bg = "#282828" }) -- links to NormalFloat otherwise
+	vim.api.nvim_set_hl(0, "RenderMarkdownCode", { bg = "#282828" }) -- links to ColorColumn otherwise
+	-- Plain text in Emacs.
+	for _, group in ipairs({
+		"@module",
+		"@function.call",
+		"@function.method.call",
+		"@constructor",
+		"@punctuation.bracket",
+	}) do
+		vim.api.nvim_set_hl(0, group, { link = "Delimiter" })
+	end
+end
+
+-- blink.cmp draws these in the text colour unless the theme sets them.
+local function completion_borders()
+	local fg = vim.api.nvim_get_hl(0, { name = "FloatBorder", link = false }).fg
+	for border, window in pairs({
+		BlinkCmpMenuBorder = "Pmenu",
+		BlinkCmpDocBorder = "NormalFloat",
+		BlinkCmpDocSeparator = "NormalFloat",
+		BlinkCmpSignatureHelpBorder = "NormalFloat",
+	}) do
+		local hl = vim.api.nvim_get_hl(0, { name = border })
+		if vim.tbl_isempty(hl) or hl.link == window then
+			local bg = vim.api.nvim_get_hl(0, { name = window, link = false }).bg
+			vim.api.nvim_set_hl(0, border, { fg = fg, bg = bg })
+		end
+	end
+end
+
+-- `scheme` is the :colorscheme name when it differs from `name`; `after` runs
+-- once the scheme is loaded, for what its setup() can't do.
 M.themes = {
 	{ name = "catppuccin-mocha", bg = "#1e1e2e", setup = catppuccin },
 	{ name = "catppuccin-macchiato", bg = "#24273a", setup = catppuccin },
@@ -81,6 +137,7 @@ M.themes = {
 	{ name = "onedark-warm", bg = "#2c2d30", setup = onedark("warm"), scheme = "onedark" },
 	{ name = "onedark-warmer", bg = "#232326", setup = onedark("warmer"), scheme = "onedark" },
 	{ name = "onedark-light", bg = "#fafafa", setup = onedark("light"), scheme = "onedark", light = true },
+	{ name = "gruber-darker", bg = "#181818", setup = gruber_darker, after = gruber_darker_after },
 }
 
 local by_name = {}
@@ -106,11 +163,12 @@ end
 function M.apply(name)
 	local theme = by_name[name]
 	theme.setup()
-	-- Setting 'background' reloads the scheme named in g:colors_name, i.e. the old one.
-	vim.g.colors_name = nil
+	-- Schemes only define their own groups, so the old one's would show through.
+	-- This also unsets g:colors_name, or setting 'background' would reload the old one.
+	vim.cmd.highlight("clear")
 	vim.o.background = theme.light and "light" or "dark"
-	vim.cmd.colorscheme(theme.scheme or name)
 	current = name
+	vim.cmd.colorscheme(theme.scheme or name)
 	sync_terminal()
 end
 
@@ -186,6 +244,18 @@ end
 local group = vim.api.nvim_create_augroup("ThemeTerminalBackground", { clear = true })
 vim.api.nvim_create_autocmd({ "UIEnter", "VimResume" }, { group = group, callback = sync_terminal })
 vim.api.nvim_create_autocmd({ "VimLeavePre", "VimSuspend" }, { group = group, callback = reset_terminal })
+
+-- Registered before any plugin's ColorScheme autocmd, as those copy these colours.
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("ThemeFixes", { clear = true }),
+	callback = function(args)
+		local theme = by_name[current]
+		if theme.after and args.match == (theme.scheme or theme.name) then
+			theme.after()
+		end
+		completion_borders()
+	end,
+})
 
 vim.keymap.set("n", "<leader>fc", M.pick, { desc = "Colour theme" })
 

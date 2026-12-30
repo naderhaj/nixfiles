@@ -42,6 +42,7 @@
     plugins = with pkgs.vimPlugins; [
       # themes (lua/config/themes.lua)
       catppuccin-nvim
+      gruber-darker-nvim
       gruvbox-nvim
       kanagawa-nvim
       nightfox-nvim

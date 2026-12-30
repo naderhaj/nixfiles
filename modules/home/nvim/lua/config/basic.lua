@@ -7,6 +7,7 @@ g.loaded_netrwPlugin = 1
 
 -- set termguicolors to enable highlight groups
 vim.opt.termguicolors = true
+vim.opt.winborder = "rounded" -- popups: hover docs, signature help, diagnostics, completion
 
 -- leader
 g.mapleader = " "
