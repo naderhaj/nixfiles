@@ -149,6 +149,8 @@ vim.keymap.set("x", "<leader>/", [[<Esc>/\%V]], { desc = "Search inside selectio
 
 -- replace
 vim.keymap.set("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
+-- same, only inside the visual selection; the cursor lands on the pattern
+vim.keymap.set("x", "<leader>s", [[:s/\%V//g<Left><Left><Left>]], { desc = "Substitute inside selection" })
 
 -- tab in visual mode
 vim.api.nvim_set_keymap("v", "<Tab>", ">gv", { noremap = true, silent = true })
