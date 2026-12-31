@@ -24,6 +24,9 @@ wk.add({ mode = "n", { "<leader>x", group = "trouble" } })
 wk.add({ mode = "n", { "<leader>b", group = "buffers" } })
 
 
+-- d debug
+wk.add({ mode = "n", { "<leader>d", group = "debug" } })
+
 -- f telescope
 wk.add({ mode = "n", { "<leader>f", group = "telescope" } })
 

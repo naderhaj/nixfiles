@@ -24,6 +24,9 @@
     pkgs.gcc14
     pkgs.cargo
     pkgs.rustc
+    pkgs.rustfmt # `cargo fmt`; also nvim's Rust format-on-save, via rust-analyzer
+    pkgs.clippy # `cargo clippy`; rustaceanvim lints with it when it's on PATH
+    pkgs.cargo-nextest # test runner; rustaceanvim uses it when it's on PATH
     pkgs.inetutils # provides `ftp`, `telnet`, ...
     pkgs.dig # DNS lookup
     pkgs.openresolv # DNS resolver
@@ -44,4 +47,13 @@
     pkgs.material-design-icons # fonts with glyphs
     pkgs.vscode
   ];
+
+  # rustc targets macOS 11 by default, but nixpkgs builds Rust's std for a newer
+  # version, so every link warns "built for newer macOS version". An already-set
+  # MACOSX_DEPLOYMENT_TARGET (e.g. from a dev shell) still wins.
+  programs.cargo = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    enable = true;
+    package = null; # installed above
+    settings.env.MACOSX_DEPLOYMENT_TARGET = pkgs.stdenv.hostPlatform.darwinMinVersion;
+  };
 }

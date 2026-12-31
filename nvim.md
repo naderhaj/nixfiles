@@ -87,6 +87,25 @@ Commands:
 | `zr` | Open folds except kinds |
 | `zm` | Close folds with |
 
+### Debugging
+
+| Key | Action |
+|-----|--------|
+| `<leader>db` | Toggle breakpoint |
+| `<leader>dg` | Start / continue |
+| `<leader>dn` | Step over |
+| `<leader>di` | Step into |
+| `<leader>do` | Step out |
+| `<leader>dv` | Show / hide the debug panel and program output |
+| `<leader>dt` | Debug the nearest test (Python, needs pytest in the project's venv) |
+
+While a program is being debugged, a panel at the bottom lists the variables and values
+appear next to the code. In the panel, `<CR>` expands a variable, `s` sets its value, `R` shows the
+console, `S` goes back to the variables and `g?` lists the other keys. The output stays open
+after the program ends; `<leader>dv` closes it.
+
+Python programs run with the project's own venv. Rust sessions start with `<leader>rd`.
+
 ### Rust
 
 | Key | Action |
@@ -95,6 +114,9 @@ Commands:
 | `<leader>re` | Expand macro |
 | `<leader>rc` | Open Cargo.toml |
 | `<leader>rd` | Debuggables |
+| `<leader>rb` | Toggle breakpoint |
+| `<leader>rn` | Debug: step over |
+| `<leader>rg` | Debug: continue |
 
 ### Metals (Scala)
 
