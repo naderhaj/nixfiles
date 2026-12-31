@@ -50,8 +50,24 @@ local samples = {
 	{ file = "COMMIT_EDITMSG", ft = "gitcommit", lsp = {}, text = "subject\n" },
 	{ file = "git-rebase-todo", ft = "gitrebase", lsp = {}, text = "pick abc1234 x\n" },
 	{ file = "x.tf", ft = "terraform", lsp = { "terraformls" }, text = 'variable "a" {}\n' },
+	-- rust-analyzer needs a Cargo project; the manifest must come before main.rs
+	{
+		file = "Cargo.toml",
+		ft = "toml",
+		lsp = {},
+		text = '[package]\nname = "x"\nversion = "0.1.0"\nedition = "2024"\n\n[[bin]]\nname = "x"\npath = "main.rs"\n',
+	},
+	{
+		file = "main.rs",
+		ft = "rust",
+		lsp = { "rust-analyzer" },
+		-- `len() == 0` triggers clippy::len_zero, which plain `cargo check` doesn't report
+		text = 'fn main() {\nlet v: Vec<i32> = Vec::new();\nif v.len() == 0 { println!("empty"); }\n}\n',
+		diagnostic = "clippy",
+	},
 }
-local formatted = { python = true, nix = true, lua = true, typescript = true, css = true, sh = true }
+-- "lsp": no conform formatter, format-on-save falls back to the language server
+local formatted = { python = true, nix = true, lua = true, typescript = true, css = true, sh = true, rust = "lsp" }
 
 local function run()
 	section("startup")
@@ -95,7 +111,8 @@ local function run()
 	end
 
 	section("executables")
-	local exes = { "rust-analyzer", vim.g.nix_metals_path }
+	-- rustaceanvim silently skips whichever of its tools are missing
+	local exes = { "rust-analyzer", "rustfmt", "cargo-clippy", "cargo-nextest", "lldb-dap", "debugpy-adapter", vim.g.nix_metals_path }
 	for name in pairs(vim.lsp._enabled_configs) do
 		local cmd = vim.lsp.config[name] and vim.lsp.config[name].cmd
 		if type(cmd) == "table" then
@@ -108,6 +125,7 @@ local function run()
 	end
 	-- ty's cmd is a function (project-local binary first), so the loop above skips it.
 	check("ty", vim.fn.executable("ty") == 1, "not on PATH")
+	check("nvim-dap", (pcall(require, "dap")), "not installed")
 	for _, name in ipairs({ "ruff", "stylua", "prettier", "nixfmt", "shfmt" }) do
 		local info = require("conform").get_formatter_info(name)
 		check("formatter " .. name, info.available, info.available_msg)
@@ -161,13 +179,46 @@ local function run()
 		for _, name in ipairs(s.lsp) do
 			check(s.file .. " lsp " .. name, attached(buf, name), "did not attach within 60s")
 		end
+		if s.diagnostic then
+			local found = vim.wait(60000, function()
+				return vim.iter(vim.diagnostic.get(buf)):any(function(d)
+					return d.source == s.diagnostic
+				end)
+			end, 200)
+			check(s.file .. " diagnostics from " .. s.diagnostic, found, "none within 60s")
+		end
 		if formatted[s.ft] then
 			local before = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
-			require("conform").format({ bufnr = buf, async = false, timeout_ms = 10000 })
+			local lsp_format = formatted[s.ft] == "lsp" and "fallback" or "never"
+			require("conform").format({ bufnr = buf, async = false, timeout_ms = 10000, lsp_format = lsp_format })
 			local after = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
 			check(s.file .. " formats", after ~= before, "buffer unchanged")
 		end
 	end
+
+	-- Rust isn't debugged here: on macOS lldb may need an interactive permission.
+	section("debugging")
+	local dap = require("dap")
+	local stopped = false
+	dap.listeners.after.event_stopped.smoke = function()
+		stopped = true
+	end
+	dap.run({
+		type = "python",
+		request = "launch",
+		name = "smoke",
+		program = dir .. "/x.py",
+		stopOnEntry = true,
+		console = "internalConsole",
+	})
+	vim.wait(30000, function()
+		return stopped
+	end, 100)
+	check("python debugger stops on entry", stopped, "no stop within 30s")
+	local panel = vim.iter(vim.api.nvim_list_wins()):any(function(win)
+		return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "dap-view"
+	end)
+	check("debug panel opens by itself", panel, "no dap-view window")
 end
 
 vim.api.nvim_create_autocmd("VimEnter", {

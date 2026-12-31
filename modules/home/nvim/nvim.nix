@@ -34,6 +34,9 @@
       stylua
       prettier
       shfmt
+      # Debug adapters
+      lldb # lldb-dap, picked up by rustaceanvim
+      python3Packages.debugpy # debugpy-adapter, for nvim-dap-python
       # Tools
       ripgrep
       fd
@@ -42,6 +45,7 @@
     plugins = with pkgs.vimPlugins; [
       # themes (lua/config/themes.lua)
       catppuccin-nvim
+      gruber-darker-nvim
       gruvbox-nvim
       kanagawa-nvim
       nightfox-nvim
@@ -129,6 +133,10 @@
       copilot-vim
       # haskell (HLS itself comes from each project's dev shell)
       haskell-tools-nvim
+      # debugging
+      nvim-dap # also needed by :RustLsp debuggables
+      nvim-dap-python
+      nvim-dap-view # variables / output panel
       # rust
       rustaceanvim
       crates-nvim

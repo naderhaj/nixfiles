@@ -14,6 +14,9 @@ function SetupRustMappings()
 	vim.keymap.set("n", "<leader>re", "<cmd>RustLsp expandMacro<CR>", opts("expand macro"))
 	vim.keymap.set("n", "<leader>rc", "<cmd>RustLsp openCargo<CR>", opts("open Cargo.toml"))
 	vim.keymap.set("n", "<leader>rd", "<cmd>RustLsp debuggables<CR>", opts("debuggables"))
+	vim.keymap.set("n", "<leader>rb", "<cmd>DapToggleBreakpoint<CR>", opts("toggle breakpoint"))
+	vim.keymap.set("n", "<leader>rn", "<cmd>DapStepOver<CR>", opts("debug: step over"))
+	vim.keymap.set("n", "<leader>rg", "<cmd>DapContinue<CR>", opts("debug: continue"))
 end
 
 vim.cmd([[

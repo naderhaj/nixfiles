@@ -2,7 +2,7 @@
 local wk = require("which-key")
 
 -- Set up which-key
-wk.setup({})
+wk.setup({ win = { border = "rounded" } })
 
 -- LSP
 wk.add({
@@ -23,6 +23,9 @@ wk.add({ mode = "n", { "<leader>x", group = "trouble" } })
 -- b buffers
 wk.add({ mode = "n", { "<leader>b", group = "buffers" } })
 
+
+-- d debug
+wk.add({ mode = "n", { "<leader>d", group = "debug" } })
 
 -- f telescope
 wk.add({ mode = "n", { "<leader>f", group = "telescope" } })
