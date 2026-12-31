@@ -20,6 +20,7 @@
     pkgs.lua-language-server
     pkgs.lua
     pkgs.go
+    pkgs.python3
     pkgs.jdk # Java Development Kit
     pkgs.gcc14
     pkgs.cargo
