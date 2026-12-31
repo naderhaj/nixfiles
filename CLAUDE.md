@@ -201,7 +201,8 @@ instead, e.g. `nix eval .#darwinConfigurations.mbp2023.config.fonts.packages`.
 
 ### Neovim Configuration
 - Comprehensive Neovim setup in `modules/home/nvim/`
-- Uses both stable and unstable packages for different plugins
+- nvim and all its plugins come from `nixpkgs-unstable`, LSP servers and tools mostly from stable.
+  Keep nvim and the plugins on the same pin, or their LuaJIT builds clash and nvim fails to build.
 - Lua modules live in `modules/home/nvim/lua/config/`, each loaded by `init.lua` via
   `require("config.<name>")` and running in its own scope. A new module must be added to
   `init.lua`.

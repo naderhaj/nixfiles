@@ -42,7 +42,9 @@
       fd
       glow
     ];
-    plugins = with pkgs.vimPlugins; [
+    # Must come from the same pin as the package above: some plugins bring Lua
+    # libraries, and mixing two pins' LuaJIT in one environment fails to build.
+    plugins = with pkgs.unstable.vimPlugins; [
       # themes (lua/config/themes.lua)
       catppuccin-nvim
       gruber-darker-nvim
@@ -138,7 +140,11 @@
       nvim-dap-python
       nvim-dap-view # variables / output panel
       # rust
-      rustaceanvim
+      # nixpkgs' rustaceanvim without its test suite, which needs codelldb and so
+      # an lldb that doesn't build on macOS (lldb 23.1.7, December 2026).
+      (pkgs.unstable.neovimUtils.buildNeovimPlugin {
+        luaAttr = pkgs.unstable.luajitPackages.rustaceanvim.overrideAttrs { doCheck = false; };
+      })
       crates-nvim
       # notify
       nvim-notify
