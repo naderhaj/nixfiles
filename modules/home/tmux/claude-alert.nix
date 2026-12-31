@@ -59,7 +59,7 @@ in
   # Runs after dracula's run-shell, so the append survives it.
   programs.tmux.extraConfig = lib.mkAfter ''
     # Claude Code alerts (claude-alert.nix)
-    set -ga status-right '#{?@claude_waiting_count,#[fg=#f8f8f2 bg=#ff5555 bold] ⚠ #{@claude_waiting_count} ,}'
+    set -ga status-right '#{?@claude_waiting_count,#[fg=#{@theme_on_alert} bg=#{@theme_alert} bold] ⚠ #{@claude_waiting_count} ,}'
     bind W if -F '#{@claude_waiting_count}' "choose-tree -Zw -f '#{@claude_waiting}'" "display 'No Claude waiting'"
   '';
 

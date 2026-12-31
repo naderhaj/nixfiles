@@ -10,8 +10,9 @@ pane=$TMUX_PANE
 # Hooks pass their event as JSON on stdin; drain it, we only need $1.
 cat >/dev/null || true
 
-tint='bg=#451a22'
-tab='#[fg=#f8f8f2 bg=#ff5555 bold] #I 🔔 #W '
+# @theme_*: tmux/default.nix
+tint='bg=#{@theme_alert_tint}'
+tab='#[fg=#{@theme_on_alert} bg=#{@theme_alert} bold] #I 🔔 #W '
 
 is_waiting() { [ -n "$(tmux show -pqv -t "$pane" @claude_waiting)" ]; }
 

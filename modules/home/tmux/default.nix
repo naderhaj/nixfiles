@@ -26,6 +26,24 @@ in
           set -g @dracula-time-format "%d/%m/%Y %H:%M"
           set -g @dracula-plugins "time${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin " battery"}"
           set -g @dracula-show-left-icon session
+
+          # Looked up each time the bar is drawn, so changing the options recolours it.
+          # Only the names the plugins above use.
+          set -g @dracula-colors "white='#{@theme_fg}' gray='#{@theme_bar}' dark_gray='#{@theme_on_color}' dark_purple='#{@theme_active}' green='#{@theme_session}' yellow='#{@theme_prefix}' pink='#{@theme_info}'"
+
+          # Catppuccin Mocha, until a theme is picked in nvim (<leader>fc), which writes
+          # the file below: modules/home/nvim/lua/config/terminal-theme.lua
+          set -g @theme_active '#495a80'
+          set -g @theme_alert '#f38ba8'
+          set -g @theme_alert_tint '#493446'
+          set -g @theme_bar '#2c2d3e'
+          set -g @theme_fg '#cdd6f4'
+          set -g @theme_info '#89b4fa'
+          set -g @theme_on_alert '#1e1e2e'
+          set -g @theme_on_color '#1e1e2e'
+          set -g @theme_prefix '#f9e2af'
+          set -g @theme_session '#a6e3a1'
+          source-file -q ~/.local/state/nvim/theme.tmux
         '';
       }
       {

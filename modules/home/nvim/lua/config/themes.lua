@@ -1,17 +1,21 @@
 -- Theme picker (<leader>fc): previews on the current buffer as the selection
 -- moves. <CR> keeps the theme, closing the picker any other way restores the
 -- previous one. The choice is per machine: it lives in stdpath("state"), not git.
+-- Keeping a theme also switches Ghostty, tmux (terminal-theme.lua) and every other
+-- open nvim.
 --
 -- Themes are transparent so Ghostty's opacity and blur show through. `bg` is
--- the background the theme was designed for; it's sent to the terminal instead.
+-- the background the theme was designed for; it's given to the terminal instead.
+local terminal_theme = require("config.terminal-theme")
 local M = {}
 
--- Ghostty uses this theme too (ghostty.conf), so it keeps the terminal's own background.
+-- Until a theme is picked. ghostty.conf and tmux/default.nix start with it too.
 local default = "catppuccin-mocha"
-local state_file = vim.fn.stdpath("state") .. "/theme"
+local state_dir = vim.fn.stdpath("state")
+local state_file = state_dir .. "/theme"
 
 local function catppuccin()
-	require("catppuccin").setup({ transparent_background = true })
+	require("catppuccin").setup({ transparent_background = true, term_colors = true })
 end
 
 local function tokyonight()
@@ -60,7 +64,16 @@ local function gruber_darker()
 	})
 end
 
+local gruber_darker_terminal = {
+	normal = "#282828 #f43841 #73c936 #ffdd33 #96a6c8 #9e95c7 #95a99f #e4e4ef",
+	bright = "#565f73 #ff4f58 #73c936 #ffdd33 #96a6c8 #9e95c7 #95a99f #f5f5f5",
+}
+
 local function gruber_darker_after()
+	local terminal = gruber_darker_terminal.normal .. " " .. gruber_darker_terminal.bright
+	for i, color in ipairs(vim.split(terminal, " ")) do
+		vim.g["terminal_color_" .. i - 1] = color
+	end
 	-- The port has no transparency option.
 	for _, group in ipairs({ "Normal", "NormalNC", "Conceal" }) do
 		vim.api.nvim_set_hl(0, group, { fg = "#e4e4ef" })
@@ -146,14 +159,23 @@ for _, theme in ipairs(M.themes) do
 end
 
 local current
+local previewing = false
+
+local function load_saved()
+	local ok, lines = pcall(vim.fn.readfile, state_file)
+	return ok and by_name[lines[1]] and lines[1] or default
+end
 
 -- OSC 11 sets the terminal's background, OSC 111 resets it to the configured one.
 local function reset_terminal()
 	vim.api.nvim_ui_send("\027]111\027\\")
 end
 
+-- The terminal has the saved theme's background already, except over SSH, where it
+-- belongs to another machine. Its own background is the only one Ghostty makes
+-- transparent inside tmux.
 local function sync_terminal()
-	if current == default then
+	if current == load_saved() and not vim.env.SSH_CONNECTION then
 		reset_terminal()
 	else
 		vim.api.nvim_ui_send(("\027]11;%s\027\\"):format(by_name[current].bg))
@@ -166,32 +188,32 @@ function M.apply(name)
 	-- Schemes only define their own groups, so the old one's would show through.
 	-- This also unsets g:colors_name, or setting 'background' would reload the old one.
 	vim.cmd.highlight("clear")
+	for i = 0, 15 do
+		vim.g["terminal_color_" .. i] = nil
+	end
 	vim.o.background = theme.light and "light" or "dark"
 	current = name
 	vim.cmd.colorscheme(theme.scheme or name)
 	sync_terminal()
 end
 
-local function load_saved()
-	local ok, lines = pcall(vim.fn.readfile, state_file)
-	return ok and by_name[lines[1]] and lines[1] or default
-end
-
-local function save(name)
-	vim.fn.mkdir(vim.fs.dirname(state_file), "p")
-	vim.fn.writefile({ name }, state_file)
+local function save()
+	terminal_theme.push(by_name[current].bg)
+	terminal_theme.write(state_file, { current })
+	-- Once Ghostty has reloaded, or its old background would flash.
+	vim.defer_fn(sync_terminal, 300)
 end
 
 function M.pick()
 	local actions = require("telescope.actions")
 	local action_state = require("telescope.actions.state")
 
-	local before = current
 	local accepted = false
+	previewing = true
 	local names, index = {}, 1
 	for i, theme in ipairs(M.themes) do
 		names[i] = theme.name
-		if theme.name == before then
+		if theme.name == current then
 			index = i
 		end
 	end
@@ -230,10 +252,11 @@ function M.pick()
 	local close_windows = picker.close_windows
 	picker.close_windows = function(status)
 		close_windows(status)
+		previewing = false
 		if accepted then
-			save(current)
-		elseif current ~= before then
-			M.apply(before)
+			save()
+		elseif current ~= load_saved() then
+			M.apply(load_saved())
 		end
 	end
 
@@ -243,6 +266,16 @@ end
 -- The TUI attaches after init.lua, so the first sync has to wait for UIEnter.
 local group = vim.api.nvim_create_augroup("ThemeTerminalBackground", { clear = true })
 vim.api.nvim_create_autocmd({ "UIEnter", "VimResume" }, { group = group, callback = sync_terminal })
+vim.api.nvim_create_autocmd("UIEnter", {
+	group = group,
+	once = true,
+	callback = function()
+		-- Picked before Ghostty and tmux followed the theme.
+		if vim.uv.fs_stat(state_file) and not terminal_theme.is_generated() then
+			terminal_theme.push(by_name[current].bg)
+		end
+	end,
+})
 vim.api.nvim_create_autocmd({ "VimLeavePre", "VimSuspend" }, { group = group, callback = reset_terminal })
 
 -- Registered before any plugin's ColorScheme autocmd, as those copy these colours.
@@ -260,5 +293,18 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 vim.keymap.set("n", "<leader>fc", M.pick, { desc = "Colour theme" })
 
 M.apply(load_saved())
+
+-- Follow a theme picked in another nvim.
+vim.fn.mkdir(state_dir, "p")
+M.watcher = assert(vim.uv.new_fs_event())
+M.watcher:start(
+	state_dir,
+	{},
+	vim.schedule_wrap(function(err, file)
+		if not err and file == vim.fs.basename(state_file) and not previewing and current ~= load_saved() then
+			M.apply(load_saved())
+		end
+	end)
+)
 
 return M

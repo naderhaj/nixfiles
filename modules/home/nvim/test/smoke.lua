@@ -107,6 +107,8 @@ local function run()
 			check(theme.name .. " is transparent", bg == nil, bg and ("Normal bg #%06x"):format(bg))
 			local want = theme.light and "light" or "dark"
 			check(theme.name .. " is " .. want, vim.o.background == want, vim.o.background)
+			local has_colors, colors_err = pcall(require("config.terminal-theme").colors, theme.bg)
+			check(theme.name .. " has terminal colours", has_colors, tostring(colors_err))
 		end
 	end
 

@@ -212,9 +212,14 @@ instead, e.g. `nix eval .#darwinConfigurations.mbp2023.config.fonts.packages`.
   is not in the store, a generation rollback does not roll it back — use git.
 - Themes: `<leader>fc` opens a picker with live preview (`lua/config/themes.lua`). The choice is
   saved per machine in `~/.local/state/nvim/theme`, not in git; the default is Catppuccin Mocha,
-  matching Ghostty. Themes are transparent, and nvim sets the terminal's background to the
-  theme's own (`bg` in the table) while it runs. A new theme family also needs its plugin in
-  `nvim.nix`.
+  also set as the starting theme in `ghostty.conf` and `tmux/default.nix`. Keeping a theme
+  switches Ghostty, tmux and every open nvim too: `terminal-theme.lua` derives their colours
+  from the loaded scheme into `theme.ghostty` and `theme.tmux` next to the saved choice, then
+  reloads both. Themes are transparent; `bg` in the table is the background Ghostty gets. A
+  theme must set `g:terminal_color_0` to `15` (`make nvim-test` checks), and a new theme family
+  also needs its plugin in `nvim.nix`.
+- tmux colours are `@theme_*` options, which the Dracula plugin and the Claude alert look up when
+  drawing. Use those instead of hard-coded colours.
 - `make nvim-test` (`HOST=mbp2023|ondorse|zeus`, also run in CI) starts the host's nvim
   headless and checks: every `lua/config/` module is required by `init.lua`, no startup
   errors, LSP/formatter binaries are on PATH, treesitter parsers load, and the LSP servers
