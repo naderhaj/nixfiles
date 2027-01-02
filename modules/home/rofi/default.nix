@@ -10,8 +10,6 @@
       rofi-emoji
     ];
 
-    font = "Iosevka 14";
-    terminal = "${pkgs.ghostty}/bin/ghostty";
     theme = "catppuccin-mocha"; # Use our custom theme
 
     settings = {
