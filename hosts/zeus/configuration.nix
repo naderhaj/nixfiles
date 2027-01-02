@@ -20,6 +20,25 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  # Remote access: Tailscale, with SSH reachable only over the tailnet.
+  # After the first switch, log in once with `sudo tailscale up`.
+  services.tailscale = {
+    enable = true;
+    openFirewall = true; # UDP 41641, lets peers connect directly instead of through relays
+  };
+
+  services.openssh = {
+    enable = true;
+    openFirewall = false; # port 22 is opened on tailscale0 only, below
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+      AllowUsers = [ "zeus" ];
+    };
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+
   # Set your time zone.
   time.timeZone = "Europe/Paris";
 
@@ -58,6 +77,10 @@
       "networkmanager"
       "wheel"
       "docker"
+    ];
+    # Only mbp2023's key: SSH into zeus works from that Mac alone.
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILwPunD2qMdKy+aP6y9JemWPujA9BdTi7ezA7l/6R3TT mbp2023"
     ];
     packages = with pkgs; [
       git
