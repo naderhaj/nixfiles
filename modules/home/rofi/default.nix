@@ -10,6 +10,8 @@
       rofi-emoji
     ];
 
+    font = "Iosevka 14";
+    terminal = "${pkgs.ghostty}/bin/ghostty";
     theme = "catppuccin-mocha"; # Use our custom theme
 
     settings = {
@@ -37,18 +39,18 @@
     };
   };
 
-  # Rofi theme configuration
+  # Rofi theme configuration — compact, translucent, tuned for 4K at scale 1.0
   home.file.".config/rofi/catppuccin-mocha.rasi".text = ''
     * {
-      bg: #1e1e2e;
-      bg-alt: #313244;
-      bg-selected: #45475a;
+      bg: rgba(26, 27, 38, 92%);
+      bg-alt: rgba(49, 50, 68, 80%);
+      bg-selected: rgba(69, 71, 90, 90%);
       fg: #cdd6f4;
-      fg-alt: #bac2de;
-      border-color: #89b4fa;
-      selected-color: #89b4fa;
+      fg-alt: #a6adc8;
+      border-color: #7fc8ff;
+      selected-color: #7fc8ff;
 
-      background-color: @bg;
+      background-color: transparent;
       text-color: @fg;
       border: 0;
       margin: 0;
@@ -57,12 +59,12 @@
     }
 
     window {
-      width: 40%;
+      width: 620px;
       background-color: @bg;
-      border: 3px;
+      border: 1px;
       border-color: @border-color;
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 12px;
     }
 
     mainbox {
@@ -73,16 +75,16 @@
     inputbar {
       background-color: @bg-alt;
       children: [prompt, entry];
-      border-radius: 12px;
-      padding: 12px;
-      margin: 0 0 15px 0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 0 0 10px 0;
     }
 
     prompt {
       background-color: transparent;
       text-color: @selected-color;
-      padding: 0 10px 0 0;
-      font: "Iosevka Bold 20";
+      padding: 0 8px 0 0;
+      font: "Iosevka Bold 14";
     }
 
     entry {
@@ -99,14 +101,15 @@
       lines: 8;
       columns: 1;
       scrollbar: false;
+      fixed-height: false;
     }
 
     element {
-      padding: 12px;
-      border-radius: 10px;
+      padding: 6px 8px;
+      border-radius: 6px;
       background-color: transparent;
       text-color: @fg-alt;
-      margin: 2px 0;
+      margin: 1px 0;
     }
 
     element selected {
@@ -116,12 +119,12 @@
 
     element selected active {
       background-color: @selected-color;
-      text-color: @bg;
+      text-color: #1a1b26;
     }
 
     element-icon {
-      size: 2.5em;
-      padding: 0 10px 0 0;
+      size: 1.4em;
+      padding: 0 8px 0 0;
       background-color: transparent;
     }
 

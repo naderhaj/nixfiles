@@ -68,15 +68,6 @@
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
 
-  services.displayManager.autoLogin = {
-    enable = true;
-    user = "zeus";
-  };
-
-  # Workaround for autologin with systemd: https://github.com/NixOS/nixpkgs/issues/103746
-  systemd.services."getty@tty1".enable = false;
-  systemd.services."autovt@tty1".enable = false;
-
   programs.firefox.enable = true;
   programs.neovim = {
     enable = true;
@@ -136,6 +127,20 @@
       options = "--delete-older-than 7d";
     };
 
+  };
+
+  # Iosevka as the primary font everywhere.
+  # Base font packages are installed by modules/system/fonts.nix; add the plain
+  # Iosevka family (the shared module only ships the Nerd Font variant) and pin
+  # the fontconfig defaults here.
+  fonts = {
+    packages = [ pkgs.iosevka ];
+    fontconfig.defaultFonts = {
+      monospace = [ "Iosevka Nerd Font" "Iosevka" ];
+      sansSerif = [ "Iosevka" ];
+      serif = [ "Iosevka" ];
+      emoji = [ "Noto Color Emoji" ];
+    };
   };
 
   # Enable the X11 windowing system.

@@ -45,6 +45,11 @@ make gc           # garbage collect old generations
 sudo nixos-rebuild switch --flake .#zeus
 ```
 
+## Window manager
+
+`zeus` runs [niri](https://github.com/YaLTeR/niri) (scrollable-tiling Wayland compositor).
+Keyboard shortcuts: [modules/home/niri/README.md](modules/home/niri/README.md).
+
 ## Updating nixpkgs pins
 
 Two nixpkgs inputs:

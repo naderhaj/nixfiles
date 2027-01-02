@@ -5,6 +5,8 @@
     ../modules/home/zsh
     ../modules/home/git.nix
     #../modules/home/hyprland
+    ../modules/home/niri
+    ../modules/home/hyprlock
     ../modules/home/rofi
     ../modules/home/waybar
     ../modules/home/kitty.nix
@@ -28,7 +30,6 @@
     spotify
     #nerdfonts
     iosevka
-    copyq
     bitwarden-cli
   ];
 
@@ -44,6 +45,10 @@
   # GTK theme for better integration
   gtk = {
     enable = true;
+    font = {
+      name = "Iosevka";
+      size = 11;
+    };
     theme = {
       name = "Adwaita-dark";
       package = pkgs.gnome-themes-extra;
