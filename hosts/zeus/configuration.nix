@@ -39,10 +39,9 @@
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
-  # Direct cable to node01 on eno1. node01 sends the Wake-on-LAN packet over it,
-  # which needs no IP address (IPv4 on this cable once broke node01's k3s). IPv6
-  # link-local only, with a fixed address derived from the MAC, as a backup SSH path:
-  #   ssh -J node01 'zeus@[fe80::7656:3cff:fe65:2858%eth0]'
+  # Direct cable to node01 on eno1, only for Wake-on-LAN: the magic packet needs no
+  # IP address, and an IPv4 address on this cable once broke node01's k3s. IPv6
+  # link-local (eui64) is kept for a backup SSH path through node01.
   networking.networkmanager.ensureProfiles.profiles.node01-link = {
     connection = {
       id = "node01-link";
