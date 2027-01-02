@@ -39,6 +39,66 @@
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
+  # Direct cable to node01 on eno1. node01 sends the Wake-on-LAN packet over it,
+  # which needs no IP address (IPv4 on this cable once broke node01's k3s). IPv6
+  # link-local only, with a fixed address derived from the MAC, as a backup SSH path:
+  #   ssh -J node01 'zeus@[fe80::7656:3cff:fe65:2858%eth0]'
+  networking.networkmanager.ensureProfiles.profiles.node01-link = {
+    connection = {
+      id = "node01-link";
+      type = "ethernet";
+      interface-name = "eno1";
+    };
+    ipv4.method = "disabled";
+    ipv6 = {
+      method = "link-local";
+      addr-gen-mode = "eui64";
+    };
+  };
+  networking.firewall.interfaces.eno1.allowedTCPPorts = [ 22 ];
+
+  # Arm Wake-on-LAN on eno1 at every boot. (networking.interfaces.<name>.wakeOnLan
+  # matches the kernel's original name, eth0, so it would not apply to eno1.)
+  systemd.services.wol-eno1 = {
+    description = "Enable Wake-on-LAN on eno1";
+    wantedBy = [ "multi-user.target" ];
+    requires = [ "sys-subsystem-net-devices-eno1.device" ];
+    after = [ "sys-subsystem-net-devices-eno1.device" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.ethtool}/bin/ethtool -s eno1 wol g";
+    };
+  };
+
+  # zeus is reached remotely: never suspend or hibernate.
+  systemd.targets.sleep.enable = false;
+  systemd.targets.suspend.enable = false;
+  systemd.targets.hibernate.enable = false;
+  systemd.targets.hybrid-sleep.enable = false;
+
+  # The firmware boots Windows by default (Windows Boot Manager first in the
+  # boot order, set once with efibootmgr); systemd-boot's own default is NixOS.
+  # Passwordless so the Mac can reboot (into Windows), power off, or pick NixOS next.
+  security.sudo.extraRules = [
+    {
+      users = [ "zeus" ];
+      commands = [
+        {
+          command = "/run/current-system/sw/bin/systemctl reboot";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/systemctl poweroff";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/run/current-system/sw/bin/boot-nixos-next";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
   # Set your time zone.
   time.timeZone = "Europe/Paris";
 
@@ -108,6 +168,22 @@
     pkgs.pamixer
     pkgs.pciutils
     pkgs.ghostty
+    # Next boot or wake goes to systemd-boot (default NixOS) once, instead of Windows.
+    (pkgs.writeShellApplication {
+      name = "boot-nixos-next";
+      runtimeInputs = [
+        pkgs.efibootmgr
+        pkgs.gawk
+      ];
+      text = ''
+        num=$(efibootmgr | awk '/Linux Boot Manager/ && !found++ { print substr($1, 5, 4) }')
+        if [ -z "$num" ]; then
+          echo "boot-nixos-next: no 'Linux Boot Manager' entry in efibootmgr" >&2
+          exit 1
+        fi
+        efibootmgr --bootnext "$num"
+      '';
+    })
   ];
 
   boot.initrd.kernelModules = [ "amdgpu" ];
